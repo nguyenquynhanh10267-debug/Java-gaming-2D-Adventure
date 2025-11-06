@@ -132,5 +132,119 @@ public class CollisionChecker {
             }
         }
         return index;
-    }   
+    }
+    // NPC OR MONSTER
+    public int checkEnity(Enity enity, Enity[] target){
+        int index = 999;// khong co object
+        for(int i =0; i < target.length; i++){
+            if(target[i] != null){
+                // vi tri enity
+                enity.solidArea.x = enity.worldX + enity.solidArea.x;
+                enity.solidArea.y = enity.worldY + enity.solidArea.y;
+                // vi tri object
+                target[i].solidArea.x = target[i].worldX + target[i].solidArea.x;
+                target[i].solidArea.y = target[i].worldY + target[i].solidArea.y;
+                //check va cham
+                switch(enity.direction){
+                    case "up":
+                        enity.solidArea.y -= enity.speed;
+                        if(enity.solidArea.intersects(target[i].solidArea)){
+                            
+                            enity.collisionOn = true;
+                            index = i;
+                            
+                        }
+                        break;
+                    case "down":
+                        enity.solidArea.y += enity.speed;
+                        if(enity.solidArea.intersects(target[i].solidArea)){
+                            enity.collisionOn = true;
+                            index = i;
+                        }
+                        break;
+                    case "left":
+                        enity.solidArea.x -= enity.speed;
+                        if(enity.solidArea.intersects(target[i].solidArea)){
+                            enity.collisionOn = true;
+                            index = i;
+                        }
+                        break;
+                    case "right":
+                        enity.solidArea.x += enity.speed;
+                        if(enity.solidArea.intersects(target[i].solidArea)){
+                             enity.collisionOn = true;
+                             index = i;
+                        }
+                        break;
+                }
+                // if(enity.solidArea.intersects(gp.obj[i].solidArea)){
+                //     if(gp.obj[i].collision == true){
+                //         enity.collisionOn = true;
+                //     }
+                //     if(player == true){
+                //         index = i;
+                //     }
+                // }
+                // reset lai vi tri sau khi kiem tra
+                enity.solidArea.x = enity.solidAreaDefaultX;
+                enity.solidArea.y = enity.solidAreaDefaultY;
+                target[i].solidArea.x = target[i].solidAreaDefaultX;
+                target[i].solidArea.y = target[i].solidAreaDefaultY;
+            
+            }
+        }
+        return index;
+    }
+    public void checkPlayer(Enity enity){
+                // vi tri enity
+                enity.solidArea.x = enity.worldX + enity.solidArea.x;
+                enity.solidArea.y = enity.worldY + enity.solidArea.y;
+                // vi tri object
+                gp.player.solidArea.x = gp.player.worldX + gp.player.solidArea.x;
+                gp.player.solidArea.y = gp.player.worldY +gp.player.solidArea.y;
+                //check va cham
+                switch(enity.direction){
+                    case "up":
+                        enity.solidArea.y -= enity.speed;
+                        if(enity.solidArea.intersects(gp.player.solidArea)){
+                            
+                            enity.collisionOn = true;
+                            
+                        }
+                        break;
+                    case "down":
+                        enity.solidArea.y += enity.speed;
+                        if(enity.solidArea.intersects(gp.player.solidArea)){
+                            enity.collisionOn = true;
+                            
+                        }
+                        break;
+                    case "left":
+                        enity.solidArea.x -= enity.speed;
+                        if(enity.solidArea.intersects(gp.player.solidArea)){
+                            enity.collisionOn = true;
+
+                        }
+                        break;
+                    case "right":
+                        enity.solidArea.x += enity.speed;
+                        if(enity.solidArea.intersects(gp.player.solidArea)){
+                             enity.collisionOn = true;
+                        }
+                        break;
+                }
+                // if(enity.solidArea.intersects(gp.obj[i].solidArea)){
+                //     if(gp.obj[i].collision == true){
+                //         enity.collisionOn = true;
+                //     }
+                //     if(player == true){
+                //         index = i;
+                //     }
+                // }
+                // reset lai vi tri sau khi kiem tra
+                enity.solidArea.x = enity.solidAreaDefaultX;
+                enity.solidArea.y = enity.solidAreaDefaultY;
+                gp.player.solidArea.x = gp.player.solidAreaDefaultX;
+                gp.player.solidArea.y = gp.player.solidAreaDefaultY;
+    }
 }
