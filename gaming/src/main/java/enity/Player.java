@@ -10,15 +10,16 @@ import main.UtilityTool;
 import main.GamePanel;
 
 public class Player extends Enity{
-    GamePanel gp;
+    //GamePanel gp;
     KeyHandler keyH;
     public final int screenX;
     public final int screenY;
-    public int hasKey = 0; // so chia khoa nguoi choi co duoc
+    //public int hasKey = 0; // so chia khoa nguoi choi co duoc
 
 
     public Player(GamePanel gp, KeyHandler keyH){
-        this.gp = gp;
+        super(gp);// ke thua tu lop enity
+        //this.gp = gp;
         this.keyH = keyH;
         screenX = gp.screenWidth /2 - (gp.tileSize /2);
         screenY = gp.screenHeight /2 - (gp.tileSize/2); // vi tri player luon o giua man hinh
@@ -36,29 +37,23 @@ public class Player extends Enity{
         worldY = gp.tileSize * 21;
         speed = 4;
         direction = "down";
+
+        //PLAYER STATUS
+        maxLife = 6; // 2 life = 1 heart
+        life = maxLife;
     }
     public void getPlayerImage(){
         
-        up1 = setup("oldman_up_1");
-        up2 = setup("oldman_up_2");
-        down1 = setup("oldman_down_1");
-        down2 = setup("oldman_down_2");
-        left1 = setup("oldman_left_1");
-        left2 = setup("oldman_left_2");
-        right1 = setup("oldman_right_1");
-        right2 = setup("oldman_right_2");
+        up1 = setup("/player/boy_up_1");
+        up2 = setup("/player/boy_up_2");
+        down1 = setup("/player/boy_down_1");
+        down2 = setup("/player/boy_down_2");
+        left1 = setup("/player/boy_left_1");
+        left2 = setup("/player/boy_left_2");
+        right1 = setup("/player/boy_right_1");
+        right2 = setup("/player/boy_right_2");
     }
-    public BufferedImage setup(String imageName){
-        UtilityTool uTool = new UtilityTool();
-        BufferedImage image = null;
-        try{
-            image = ImageIO.read(getClass().getResourceAsStream("/player/" + imageName + ".png"));
-            image = uTool.scaleImage(image, gp.tileSize, gp.tileSize);
-        } catch(IOException e){
-            e.printStackTrace();
-        }
-        return image;
-    }
+    
 
     public void update(){ // call 60 times per second
          if(keyH.upPressed == true || keyH.downPressed == true ||
@@ -89,10 +84,19 @@ public class Player extends Enity{
             // check tile collision
             collisionOn = false;
             gp.cChecker.checkTile(this);
+
             // check object collision
             int objIndex = gp.cChecker.checkObject(this, true);
             pickUpObject(objIndex);
-            
+
+            //CHECK NPC CONLLISION
+            int npcIndex = gp.cChecker.checkEnity(this, gp.npc);
+            interactNPC(npcIndex);
+
+            //CHECK EVENT
+            gp.eHandler.checkEvent();
+            gp.keyH.enterPressed = false;
+
             // if collision is false, player can move
             if(collisionOn == false){
                 switch(direction){
@@ -118,7 +122,7 @@ public class Player extends Enity{
                 } else if (spriteNum ==2){
                     spriteNum =1;
                 }
-            spriteCounter =0;// reset lai bo dem
+            spriteCounter = 0;// reset lai bo dem
             }
         }
         
@@ -126,46 +130,19 @@ public class Player extends Enity{
     public void pickUpObject(int index){
         // xu ly khi nguoi choi nhan duoc object
         if(index != 999){
-            //gp.obj[index] = null;
-            String objectName = gp.obj[index].name;
-            switch(objectName){
-                case "Key":
-                    gp.playSE(1);
-                    hasKey++;
-                    gp.obj[index] = null;
-                    //System.out.println("You got a key! \n" + "Keys in your bag: " + hasKey);
-                    gp.ui.showMessage("You got a key! " );
-                    break;
-                case "Door":
-                    if(hasKey >0){
-                        gp.playSE(3);
-                        gp.obj[index] = null;
-                        hasKey--;
-                        //System.out.println("You opened the door! \n" + "Keys left: " + hasKey);
-                        gp.ui.showMessage("You opened the door! ");
-                    } else {
-                        //System.out.println("You need a key to open this door.");
-                        gp.ui.showMessage("You need a key to open this door.");
-                    }
-                    break;
-                case "Boots":// tang toc do di chuyen
-                    gp.playSE(2);
-                    speed +=2;
-                    gp.obj[index] = null;
-                    //System.out.println("Speed up! Your speed is now " + speed);
-                    gp.ui.showMessage("Speed up! Your speed is now " + speed);
-                    break;
-                // co the tao vat pham khien nguoi choi cham hon
-                case "Chest":
-                    gp.ui.gameFinished = true;
-                    gp.stopMusic();
-                    gp.playSE(4);
-                    // gp.obj[index] = null;
-                    // //System.out.println("You found the treasure! You win!");
-                    // gp.ui.showMessage("You found the treasure! You win!");
-                    break;
-            }
         }
+    
+    }
+    public void interactNPC(int i){
+        if(i != 999){ // hien thi message khi enter
+            // if(gp.keyH.enterPressed == true){
+            //     gp.gameState = gp.dialogueState;
+            //     gp.npc[i].speak();
+            // }
+            gp.gameState = gp.dialogueState;
+            gp.npc[i].speak();
+        }
+         //gp.keyH.enterPressed = false;
     }
 
     public void draw(Graphics2D g2){

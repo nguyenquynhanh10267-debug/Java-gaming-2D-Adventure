@@ -5,6 +5,7 @@ import java.awt.Color;
 import javax.swing.JPanel;
 import java.awt.Graphics2D;
 import object.SuperObject;
+import enity.Enity;
 import enity.Player;
 
 import tile.TileManager;
@@ -34,20 +35,26 @@ public class GamePanel extends JPanel implements Runnable {
     // Thread: bắt đầu và dừng khi 1 luồng bắt đầu
     // giữ cho chương trình chạy đến khi dừng 
 
-    KeyHandler keyH = new KeyHandler();
+    public KeyHandler keyH = new KeyHandler(this);
     Sound music = new Sound();
     Sound se = new Sound(); 
     public CollisionChecker cChecker = new CollisionChecker(this);// kiem tra va cham
     public AssetSetter aSetter = new AssetSetter(this);
     public UI ui = new UI(this);
     public UtilityTool uTool = new UtilityTool();
-
+    public EventHandler eHandler = new EventHandler(this);
     Thread gameThread;
-    // entity and object
+    //ENITY AND OBJECT
     public Player player = new Player(this, keyH);
     public SuperObject obj[] = new SuperObject[10];// 10 objects
-
-
+    public Enity npc[] = new Enity[10];
+    //GAME STATE 
+    // trang thai tro choi  
+    public int gameState;
+    public final int titleState = 0;
+    public final int playState = 1;
+    public final int pauseState = 2;
+    public final int dialogueState = 3;
     // // set player's default position
     // int playerX = 100;
     // int playerY = 100;
@@ -66,7 +73,10 @@ public class GamePanel extends JPanel implements Runnable {
     // thiết lập vật phẩm trong game
     public void setupGame(){
         aSetter.setObject();
-        playMusic(0);
+        aSetter.setNPC();
+        //playMusic(0); //phat nhac
+        //stopMusic();
+        gameState = titleState;
     }
 
     // khoi tao luong
@@ -76,7 +86,6 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     @Override
-    
     // method delta
     public void run(){
         double drawInterval = 1000000000/FPS;
@@ -108,7 +117,20 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     public void update(){
-       player.update();
+        if(gameState == playState){
+            //PLAYER
+            player.update();
+            //NPC
+            for(int i=0;i<npc.length;i++){
+                if(npc[i] != null){
+                    npc[i].update();
+                }
+            }
+        }
+        if(gameState == pauseState){
+            //nothing
+        }
+       //player.update();
     }
     // method draw everything tren java
     public void paintComponent(Graphics g){
@@ -119,23 +141,45 @@ public class GamePanel extends JPanel implements Runnable {
         if(keyH.checkDrawTime == true){
             drawStart = System.nanoTime();// lay thoi gian hien tai
         }
-        
-        //draw here
-        //tile
-        tileM.draw(g2);
-
-        //object
-        for(int i =0; i < obj.length; i++){
-            if(obj[i] != null){// tranh null pointer exception
-                obj[i].draw(g2, this);
-            }
+        //TITLE SCEEN
+        if(gameState == titleState){
+            ui.draw(g2);
         }
+        // OTHERS
+        else{
+            //draw here
+            //tile
+            tileM.draw(g2);
 
-        //PLAYER
-        player.draw(g2);
+            //object
+            for(int i =0; i < obj.length; i++){
+                if(obj[i] != null){// tranh null pointer exception
+                    obj[i].draw(g2, this);
+                }
+            }
+            //NPC
+            for(int i=0; i < npc.length;i++){
+                if(npc[i] != null){
+                    //int npcY = npc[i].worldY;
+                    // if(playerY < npcY){
+                    //     player.draw(g2);
+                    //      npc[i].draw(g2);
+                    // } else {
+                        npc[i].draw(g2);
+                        //player.draw(g2);
+                    //}
+                   
+                }
+            }
+            //PLAYER
+            player.draw(g2);
 
-        //UI
-        ui.draw(g2);
+           
+            //UI
+            ui.draw(g2);
+
+        }
+        
 
         //Debug
         if(keyH.checkDrawTime == true){
