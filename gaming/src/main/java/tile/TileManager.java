@@ -28,17 +28,10 @@ public class TileManager {
         loadMap("/maps/worldV2.txt");
     }
     public void getTileImage(){
-        
-            setup(0, "grass00", false);
-            setup(1, "grass00", false);
-            setup(2, "grass00", false);
-            setup(3, "grass00", false);
-            setup(4, "grass00", false);
-            setup(5, "grass00", false);
-            setup(6, "grass00", false);
-            setup(7, "grass00", false);
-            setup(8, "grass00", false);
-            setup(9, "grass00", false);
+        for(int i = 0; i < 10; i++)
+            setup(i, "grass00", false);
+        for(int i = 5; i < 10; i++)
+            setup(i, "grass00", false);
             //placeholder
             setup(10, "grass00", false);
             setup(11, "grass01", false);
@@ -72,13 +65,6 @@ public class TileManager {
             setup(39,"earth",false);
             setup(40,"wall",true);
             setup(41,"tree",true);
-
-
-
-             
-            
-
-
             
     }
     public void setup(int index, String imageName , boolean collision){
